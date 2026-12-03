@@ -67,10 +67,10 @@ const SPEAKERS = {
 const EVENTS = [
   {
     title: "Introduction to human brain development",
-    start: "2026-11-24 12:45",
+    start: "2026-12-07 12:10",
     duration: 45,
     location: "As Room 302, IIS",
-    topic: "How does the human brain develop and what are the major factors driving this?",
+    topic: "Major stages of human prenatal development. What are the major signalling factors driving differentiation?",
     takeaways: [
       "Embryonic development of brain vesicles",
       "Standard axes of anatomical direction",
