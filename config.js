@@ -70,11 +70,10 @@ const EVENTS = [
     start: "2026-12-07 12:10",
     duration: 45,
     location: "IIS 2nd floor - C lounge",
-    topic: "Major stages of human prenatal development. What are the major signalling factors driving differentiation?",
+    topic: "",
     takeaways: [
-      "Embryonic development of brain vesicles",
-      "Standard axes of anatomical direction",
-      "Open questions remain: what is 'consciousness' and when does it appear?"
+      "Major stages of human prenatal development",
+      "What are the major signalling factors driving differentiation?"
     ],
     speaker: "Gonzalo Sifuentes",
     link: ""

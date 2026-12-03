@@ -62,8 +62,8 @@ const list = EVENTS.map((e, i) => {
   else if (!speakerKeys.has(key(e.speaker))) errors.push(`${label}: speaker "${e.speaker}" is not in SPEAKERS — add their position, affiliation, research and photo`);
   if (e.duration != null && !(+e.duration > 0)) errors.push(`${label}: duration must be a number of minutes`);
   if (e.takeaways != null && !Array.isArray(e.takeaways)) errors.push(`${label}: takeaways must be a list ["", "", ""]`);
-  else if ((e.takeaways || []).length !== 3) warnings.push(`${label}: has ${(e.takeaways || []).length} takeaways (3 expected)`);
-  if (!e.topic) warnings.push(`${label}: topic is empty`);
+  else if ((e.takeaways || []).length > 3) warnings.push(`${label}: has ${(e.takeaways || []).length} points (up to 3 look best)`);
+  if (!e.topic && !(e.takeaways || []).length) warnings.push(`${label}: no description and no points`);
   if (!isNaN(start)) {
     const k = start.getTime();
     if (starts.has(k)) warnings.push(`${label}: same start time as "${starts.get(k)}"`);

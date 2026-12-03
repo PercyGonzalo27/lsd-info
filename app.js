@@ -174,6 +174,10 @@ function normalise(x) {
     speaker: sp, link: x.link || "", photoFile: sp.photo || ""
   };
 }
+/* Text for the pop-up and the calendar entry: the description, or the points if there is none. */
+function summaryOf(s) {
+  return s.topic || s.takeaways.map(t => "• " + t).join("\n");
+}
 const ALL = EVENTS.map(normalise).filter(s => {
   if (isNaN(s.startDate)) { console.warn('[LSD] Event "' + s.title + '" has an unreadable start "' + s.start + '". Use "YYYY-MM-DD HH:MM".'); return false; }
   return true;
@@ -191,7 +195,7 @@ function calUrl(s) {
   return "https://calendar.google.com/calendar/render?action=TEMPLATE" +
     "&text=" + encodeURIComponent(SITE.series + ": " + s.title) +
     "&dates=" + gcalStamp(s.startDate) + "/" + gcalStamp(end) +
-    "&details=" + encodeURIComponent((s.topic || "") + "\n\nLeading: " + s.speaker.name + "\nIkeuchi Lab · English · Bring your lunch.") +
+    "&details=" + encodeURIComponent(summaryOf(s) + "\n\nLeading: " + s.speaker.name + "\nIkeuchi Lab · English · Bring your lunch.") +
     "&location=" + encodeURIComponent(s.location);
 }
 function statusBadge(s) {
@@ -370,7 +374,7 @@ function openModal(s) {
   setText("mDate", fmtDate(s.startDate) + " · " + fmtTime(s.startDate));
   setText("mTitle", s.title);
   setText("mSpeaker", [s.speaker.name, s.speaker.role, s.speaker.affiliation].filter(Boolean).join(" · "));
-  setText("mTopic", s.topic);
+  setText("mTopic", summaryOf(s));
   let actions = "";
   if (done && s.link) actions += '<a href="' + esc(s.link) + '" target="_blank" rel="noopener" class="btn btn-cyan">Open notes</a>';
   if (!done) {
@@ -470,7 +474,7 @@ function renderGrid() {
   const search = $("archSearch");
   const q = search ? search.value.trim().toLowerCase() : "";
   let list = activeFilter === "done" ? DONE : activeFilter === "upcoming" ? UPCOMING : UPCOMING.concat(DONE);
-  list = list.filter(s => !q || (s.title + " " + (s.topic || "") + " " + s.speaker.name).toLowerCase().indexOf(q) !== -1);
+  list = list.filter(s => !q || (s.title + " " + summaryOf(s) + " " + s.speaker.name).toLowerCase().indexOf(q) !== -1);
   shownList = list;
   /* No finished sessions yet: the "All" and "Done" lists end with one placeholder card. */
   const showPastPlaceholder = !DONE.length && !q && activeFilter !== "upcoming";
