@@ -69,7 +69,7 @@ const EVENTS = [
     title: "Introduction to human brain development",
     start: "2026-12-07 12:10",
     duration: 45,
-    location: "As Room 302, IIS",
+    location: "IIS 2nd floor - C lounge",
     topic: "Major stages of human prenatal development. What are the major signalling factors driving differentiation?",
     takeaways: [
       "Embryonic development of brain vesicles",
