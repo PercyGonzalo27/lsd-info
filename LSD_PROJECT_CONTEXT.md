@@ -167,22 +167,37 @@ By hand: edit `config.js`, run `node tools/check-events.mjs`, then `git commit` 
 
 ---
 
-## 10. RSVP → Google Sheets
+## 10. Sign-ups and calendar invitations
 
-The RSVP form POSTs `name`, `title`, `date` to the Apps Script in `SITE.formUrl`, which appends a row
-(Timestamp, Session, Date, Name). `title`/`date` are those of the session the band is set to (the
-featured one unless a pop-up switched it).
+"Save your seat" asks for **name and email**. The Google Apps Script (`tools/apps-script/Code.gs`, deployed
+from **sifuentesgonzalo@g.ecc.u-tokyo.ac.jp**, URL in `SITE.formUrl`):
 
-The script's source is kept in **`tools/apps-script/Code.gs`** (it runs in Google, not from GitHub).
-To update it: open the sheet → Extensions → Apps Script → replace the code with that file →
-Deploy → Manage deployments → ✏ → Version: *New version* → Deploy (the `/exec` URL stays the same).
+- records **only the name** in the "LSD Attendance" sheet (Timestamp, Session, Date, Name);
+- adds the email as a **guest of that session's one Google Calendar event** (created automatically on the
+  first sign-up, owned by the account above) — Google sends the invitation;
+- **never stores the email** in the sheet, the repository, the website, or the script's storage/logs.
+  The only copy is the guest list of the calendar event, which Google needs to send the invitation;
+- answers `?action=count&id=…` with the number of people invited — shown as **"N attending"** in the
+  hero and the sign-up panel (numbers only, never names or emails).
 
-It stores everything as plain text (no formula injection), caps lengths, ignores a hidden bot-trap
-field, only accepts titles that exist in the live `config.js`, records each name once per session,
-and accepts at most 60 sign-ups per hour.
+Settings (top of `Code.gs`): any email address may sign up (`ALLOWED_DOMAINS = []`); guests can see the
+guest list (`GUESTS_SEE_EACH_OTHER = true`); count = everyone invited; max 60 sign-ups/hour and 200
+guests per session. Also: plain-text storage (no formula injection), hidden bot-trap field, sessions
+checked against the live `config.js` (never trusted from the visitor), one sheet row per name per session.
 
-The URL is public by design (it can only append rows, never read the sheet). Keep the sheet's sharing
-"Restricted". Never submit the real form while testing.
+**One session = one calendar event:** every entry in `EVENTS` has a fixed `id` (`lsd-001`, `lsd-002`, …).
+The script ties the id to its event, so changing a session's date, room or title in `config.js` updates
+the same event for all guests. Never reuse or change an id. To cancel, remove the entry and delete the
+event in Google Calendar.
+
+The "Add to Google Calendar" buttons lead to the sign-up (so every add is on the one event and counted).
+If the script can't be reached, the page falls back to the old behaviour (name recorded + a plain
+Google Calendar link).
+
+**Install / update the script:** open the sheet → Extensions → Apps Script → replace the code with
+`tools/apps-script/Code.gs` → **Services (+) → Google Calendar API → Add** → Deploy → Manage deployments →
+✏ → Version: New version → Deploy → approve permissions. The `/exec` URL stays the same. Keep the
+sheet's sharing "Restricted". Never submit the real form while testing.
 
 ---
 

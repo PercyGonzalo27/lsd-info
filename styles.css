@@ -376,8 +376,9 @@ html.js [data-stagger].is-in>*{opacity:1;transform:none}
   .hero-btns{flex-direction:row;flex-wrap:wrap}
   .hero-btns .btn{width:auto}
   .hero-meta{grid-template-columns:repeat(3,1fr);max-width:620px}
-  #rsvpForm{flex-direction:row}
-  #rsvpForm .btn{width:auto}
+  #rsvpForm{flex-direction:row;flex-wrap:wrap}
+  #rsvpForm input{flex:1 1 180px;width:auto}
+  #rsvpForm .btn{flex:1 1 100%}
   .speaker-btns{flex-direction:row}
   .speaker-btns .btn{width:auto}
   .modal-actions{flex-direction:row}

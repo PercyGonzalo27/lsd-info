@@ -50,8 +50,11 @@ When the user says **"add an LSD event"** (or similar), do this:
    rule, point `photo` at it and `git rm` the old file.
    No photo yet → `photo: ""` (initials show); say so in the report.
 3. **Append one entry to `EVENTS`.** Change nothing else in the file.
+   Give it a new **`id`**: the next number after the highest existing one (`lsd-001` → `lsd-002`).
+   Ids are never reused or changed — each id is tied to one Google Calendar event and its counter.
    ```js
    {
+     id: "lsd-00N",
      title: "…",
      start: "YYYY-MM-DD HH:MM",
      duration: 45,
@@ -72,9 +75,13 @@ When the user says **"add an LSD event"** (or similar), do this:
 
 ## Edit or cancel a session
 
-- **Edit**: change the fields of that entry in `EVENTS` (find it by title/date). Keep the format above.
+- **Edit**: change the fields of that entry in `EVENTS` (find it by title/date). Keep the format above
+  and **never change its `id`**. The calendar event (and every guest's copy) updates the next time
+  someone opens the site.
   Commit `"Edit LSD event: <title> (<YYYY-MM-DD>)"`.
 - **Cancel** (not held): delete its entry from `EVENTS`. Commit `"Cancel LSD event: <title> (<YYYY-MM-DD>)"`.
+  Also tell the user to delete the event in their Google Calendar (that notifies the guests) — the
+  script cannot know an event was removed.
   The next session becomes featured automatically.
 - **Add slides/notes after a talk**: set its `link`; the pop-up then shows "Open notes".
 - **Speaker details** (role, bio, photo): edit their entry in `SPEAKERS`; every session updates.

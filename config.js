@@ -54,6 +54,8 @@ const SPEAKERS = {
 /* ---------------------------------------------------------------------
    EVENTS — order does not matter. Template:
    {
+     id: "lsd-002",                       // fixed, unique, never reused: ties the session
+                                          // to its one Google Calendar event (and counter)
      title: "",
      start: "YYYY-MM-DD HH:MM",          // JST
      duration: 45,                        // optional, default SITE.defaultDuration
@@ -66,6 +68,7 @@ const SPEAKERS = {
    --------------------------------------------------------------------- */
 const EVENTS = [
   {
+    id: "lsd-001",
     title: "Introduction to human brain development",
     start: "2026-12-07 12:10",
     duration: 45,

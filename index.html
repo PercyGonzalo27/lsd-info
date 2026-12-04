@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=8">
+<link rel="stylesheet" href="styles.css?v=9">
 </head>
 <body>
 
@@ -262,8 +262,10 @@
     <div>
       <h2>Save your seat.</h2>
       <p style="font-size:15px;color:rgba(11,15,25,.65);max-width:360px">
-        Type your name and confirm. Takes two seconds.
+        Type your name and email and confirm. You get a Google Calendar invitation.
       </p>
+      <!-- "N attending": number of people invited to the session's calendar event (from the sign-up script) -->
+      <p id="rsvpCount" style="display:none;margin-top:14px;font:700 12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--bg)"></p>
       <!-- Filled by app.js when "Save my seat" in a pop-up picks a specific session; hidden otherwise -->
       <p id="rsvpFor" role="status" style="display:none;margin-top:14px;max-width:420px;font:700 12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--bg)"></p>
     </div>
@@ -271,10 +273,13 @@
       <form id="rsvpForm" autocomplete="off">
         <label class="sr-only" for="nameInput">Your name</label>
         <input id="nameInput" type="text" placeholder="Your name" maxlength="80" required inputmode="text" autocomplete="name">
+        <label class="sr-only" for="emailInput">Your email (for the calendar invitation)</label>
+        <input id="emailInput" type="email" placeholder="Your email" maxlength="120" required inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false">
         <!-- Trap for bots: hidden from people and screen readers; the sign-up script ignores entries that fill it -->
         <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
         <button type="submit" class="btn btn-dark">Confirm</button>
       </form>
+      <p id="rsvpNote" style="margin-top:10px;font-size:12px;line-height:1.5;color:rgba(11,15,25,.72)">Your email is only used to send you the Google Calendar invitation. It isn't saved on this site or in our sign-up list. Guests can see who else is invited.</p>
       <p id="rsvpStatus" role="status" style="margin-top:12px;min-height:1.4rem;font-size:14px;font-weight:600;color:var(--bg)"></p>
       <!-- Drops down after "Confirm": same Google Calendar link as the other calendar buttons -->
       <div id="calAfter" class="cal-drop" style="display:none;margin-top:10px">
@@ -409,8 +414,8 @@
 </div>
 
 <!-- config.js = what you edit each week.  app.js = page logic (do not edit). Order matters. -->
-<script src="config.js?v=8"></script>
-<script src="app.js?v=8"></script>
-<script src="backdrop.js?v=8"></script>
+<script src="config.js?v=9"></script>
+<script src="app.js?v=9"></script>
+<script src="backdrop.js?v=9"></script>
 </body>
 </html>

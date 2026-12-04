@@ -166,7 +166,7 @@ function normalise(x) {
   const startDate = parseWhen(x.start);
   const duration = +x.duration || SITE.defaultDuration || 45;
   return {
-    title: x.title || "", start: x.start, startDate: startDate,
+    id: String(x.id || ""), title: x.title || "", start: x.start, startDate: startDate,
     endDate: new Date(startDate.getTime() + duration * 60000),
     duration: duration, location: x.location || SITE.defaultRoom || "",
     topic: x.topic || "",
@@ -311,52 +311,120 @@ safe("faq", () => {
   });
 });
 
-/* ---------- 7. "Save my seat" ---------- */
-/* The band signs people up for the featured session, unless "Save my seat" in a
-   pop-up switched it to another upcoming session (then it names that session). */
-let rsvpTarget = FEATURED;
-function setRsvpTarget(s, announce) {
+/* ---------- 7. "Save my seat" + calendar invitations ---------- */
+/* The band signs people up for the featured session, unless a pop-up switched it to
+   another upcoming session (then it names that session).
+   With the invitation script (tools/apps-script/Code.gs) live, the sign-up adds the
+   email as a guest of the session's one Google Calendar event; the email is not stored.
+   "inviteMode" turns on when the script answers the count request with JSON; until
+   then the page works as before (name recorded + "Add to Google Calendar" link). */
+let rsvpTarget = FEATURED, inviteMode = false;
+function setRsvpTarget(s, announce, hint) {
   rsvpTarget = s || FEATURED;
   const line = $("rsvpFor");
   if (line) {
     line.style.display = announce && rsvpTarget ? "block" : "none";
     line.textContent = rsvpTarget ? "For: " + rsvpTarget.title + " · " + fmtDate(rsvpTarget.startDate) + " · " + fmtTime(rsvpTarget.startDate) : "";
   }
-  const status = $("rsvpStatus"); if (status) status.textContent = "";
+  const status = $("rsvpStatus");
+  if (status) status.textContent = hint ? "Add your name and email: the invitation puts it in your Google Calendar." : "";
   const after = $("calAfter"); if (after) after.style.display = "none";
+  loadCount(rsvpTarget);
+}
+function showCount(s, n) {
+  if (typeof n !== "number" || !s) return;
+  const txt = n === 1 ? "1 attending" : n + " attending";
+  if (s === rsvpTarget) { const c = $("rsvpCount"); if (c) { c.textContent = txt; c.style.display = n > 0 ? "block" : "none"; } }
+  if (s === FEATURED) {
+    const meta = $("heroMeta");
+    let item = $("heroCount");
+    if (meta && !item && n > 0) {
+      item = document.createElement("div"); item.id = "heroCount";
+      item.innerHTML = '<dt class="kicker">Attending</dt><dd></dd>';
+      meta.appendChild(item);
+    }
+    if (item) { item.querySelector("dd").textContent = String(n); item.style.display = n > 0 ? "" : "none"; }
+  }
+}
+const countAsked = new Set();
+function loadCount(s) {
+  if (!s || !SITE.formUrl || countAsked.has(s)) return;
+  countAsked.add(s);
+  fetch(SITE.formUrl + "?action=count&id=" + encodeURIComponent(s.id) + "&title=" + encodeURIComponent(s.title))
+    .then(r => r.text()).then(t => {
+      let j = null; try { j = JSON.parse(t); } catch (err) {}
+      if (!j || !("count" in j)) return;                       // old script: stay in link mode
+      if (!inviteMode) enableInviteMode();
+      showCount(s, j.count);
+    }).catch(() => {});
+}
+/* Calendar buttons lead to the invitation sign-up, so every add is on the one event (and counted). */
+function enableInviteMode() {
+  inviteMode = true;
+  ["calBtn", "calBtnSp"].forEach(id => {
+    const a = $(id); if (!a) return;
+    a.setAttribute("href", "#join"); a.removeAttribute("target"); a.setAttribute("data-cal", "");
+  });
 }
 safe("rsvp", () => {
   const form = $("rsvpForm");
   if (!form) return;
-  /* Any other "Save my seat" link (hero, nav, speaker card) goes back to the featured session. */
+  /* Any other "Save my seat" / calendar link outside a pop-up goes back to the featured session. */
   document.addEventListener("click", e => {
     const a = e.target.closest ? e.target.closest('a[href="#join"]') : null;
-    if (a && !a.hasAttribute("data-rsvp")) setRsvpTarget(FEATURED, false);
+    if (a && !a.hasAttribute("data-rsvp")) setRsvpTarget(FEATURED, false, a.hasAttribute("data-cal"));
   });
   form.addEventListener("submit", e => {
     e.preventDefault();
-    const input = $("nameInput");
-    const name = input ? input.value.trim() : "";
-    const status = $("rsvpStatus");
+    const nameEl = $("nameInput"), emailEl = $("emailInput"), status = $("rsvpStatus");
+    const btn = form.querySelector('button[type="submit"]');
+    const name = nameEl ? nameEl.value.trim() : "";
+    const email = emailEl ? emailEl.value.trim() : "";
     const s = rsvpTarget;
-    if (!s) { if (status) status.textContent = "No session is open for sign-up yet."; return; }
-    if (!name) { if (status) status.textContent = "Please type your name first."; return; }
+    const say = t => { if (status) status.textContent = t; };
+    if (!s) return say("No session is open for sign-up yet.");
+    if (!name) return say("Please type your name first.");
+    if (!email || (emailEl && emailEl.validity && !emailEl.validity.valid)) return say("Please add a valid email for the calendar invitation.");
+    if (!SITE.formUrl) { say("Thanks, " + name + ". You're on the list."); return showCalLink(s); }
 
-    if (SITE.formUrl) {
-      /* Send name + session context so every spreadsheet row is self-contained. */
-      const body = new URLSearchParams();
-      body.append("name",  name);
-      body.append("title", s.title);
-      body.append("date",  fmtDate(s.startDate) + " " + fmtTime(s.startDate));
-      const trap = $("website"); if (trap && trap.value) body.append("website", trap.value);   // bots only
-      fetch(SITE.formUrl, { method: "POST", mode: "no-cors", body: body }).catch(() => {});
-    }
-    if (status) status.textContent = "Thanks, " + name + ". You're on the list.";
-    const after = $("calAfter"); if (after) after.style.display = "block";
-    const cal2 = $("calBtn2"); if (cal2) cal2.href = calUrl(s);
-    if (input) input.value = "";
+    const body = new URLSearchParams();
+    body.append("id", s.id);
+    body.append("name", name);
+    body.append("email", email);
+    body.append("title", s.title);
+    body.append("date", fmtDate(s.startDate) + " " + fmtTime(s.startDate));
+    const trap = $("website"); if (trap && trap.value) body.append("website", trap.value);   // bots only
+
+    if (btn) { btn.disabled = true; btn.textContent = "Sending…"; }
+    const done = () => { if (btn) { btn.disabled = false; btn.textContent = "Confirm"; } };
+    const clear = () => { if (nameEl) nameEl.value = ""; if (emailEl) emailEl.value = ""; };
+
+    fetch(SITE.formUrl, { method: "POST", body: body })
+      .then(r => r.text()).then(t => { let j = null; try { j = JSON.parse(t); } catch (err) {} return j; })
+      .catch(() => null)
+      .then(j => {
+        done();
+        const st = j && j.status;
+        if (j && typeof j.count === "number") showCount(s, j.count);
+        if (st === "invited") { clear(); return say("Thanks, " + name + ". A Google Calendar invitation is on its way to your email."); }
+        if (st === "already") { clear(); return say(name + ", this email is already invited. Check your Google Calendar."); }
+        if (st === "bad_email") return say("That email doesn't look right. Please check it.");
+        if (st === "domain") return say("Please use an email ending in " + (j.allowed || []).join(" or ") + ".");
+        if (st === "full") return say("Sorry, this session is full.");
+        if (st === "closed" || st === "unknown_session") return say("Sign-up for this session is closed.");
+        if (st === "limit") return say("Lots of sign-ups right now. Please try again in a few minutes.");
+        /* Old script, site unreachable, or error: name recorded the old way; offer the calendar link. */
+        clear();
+        say("Thanks, " + name + ". You're on the list.");
+        showCalLink(s);
+      });
   });
+  loadCount(FEATURED);
 });
+function showCalLink(s) {
+  const after = $("calAfter"); if (after) after.style.display = "block";
+  const cal2 = $("calBtn2"); if (cal2) cal2.href = calUrl(s);
+}
 
 /* ---------- 8. Detail pop-up ---------- */
 let lastFocus = null, modalSession = null;
@@ -379,7 +447,9 @@ function openModal(s) {
   let actions = "";
   if (done && s.link) actions += '<a href="' + esc(s.link) + '" target="_blank" rel="noopener" class="btn btn-cyan">Open notes</a>';
   if (!done) {
-    actions += '<a href="' + esc(calUrl(s)) + '" target="_blank" rel="noopener" class="btn btn-cyan">Add to Google Calendar</a>';
+    actions += inviteMode
+      ? '<a href="#join" data-rsvp data-cal class="btn btn-cyan">Add to Google Calendar</a>'
+      : '<a href="' + esc(calUrl(s)) + '" target="_blank" rel="noopener" class="btn btn-cyan">Add to Google Calendar</a>';
     actions += '<a href="#join" data-rsvp class="btn btn-ghost">Save my seat</a>';
   }
   const act = $("mActions"); if (act) act.innerHTML = actions;
@@ -402,7 +472,7 @@ safe("modal", () => {
       /* "Save my seat" in a pop-up: switch the band to this session and go there. */
       e.preventDefault();
       closeModal(true);
-      setRsvpTarget(modalSession, true);
+      setRsvpTarget(modalSession, true, rsvp.hasAttribute("data-cal"));
       const band = $("join");
       if (band) band.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
       const input = $("nameInput");

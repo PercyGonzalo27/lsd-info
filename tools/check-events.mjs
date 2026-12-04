@@ -48,9 +48,12 @@ for (const [name, sp] of Object.entries(SPEAKERS)) {
 }
 
 /* Events */
-const starts = new Map();
+const starts = new Map(), ids = new Map();
 const list = EVENTS.map((e, i) => {
   const label = `EVENTS[${i}] "${e.title || "(no title)"}"`;
+  if (!/^[a-z0-9][a-z0-9-]{1,40}$/.test(String(e.id || ""))) errors.push(`${label}: id "${e.id || ""}" missing or invalid (use e.g. "lsd-002")`);
+  else if (ids.has(e.id)) errors.push(`${label}: id "${e.id}" is already used by "${ids.get(e.id)}" — ids must be unique`);
+  else ids.set(e.id, e.title);
   if (!e.title) errors.push(`${label}: title is missing`);
   if (!/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(String(e.start || "")))
     errors.push(`${label}: start "${e.start}" must look like "2026-11-24 12:45"`);
