@@ -104,6 +104,8 @@ assets) when `app.js`, `styles.css`, `backdrop.js` or the structure of `config.j
 
 ## Other rules
 
-- RSVP posts `name`, `title`, `date` to the Google Apps Script in `SITE.formUrl`. Never submit the
+- RSVP posts `name`, `title`, `date` to the Google Apps Script in `SITE.formUrl`. Its source is
+  `tools/apps-script/Code.gs`; changes there must be pasted into Apps Script and redeployed by the user. Never submit the
   real form while testing — stub `window.fetch` in the browser.
-- Commit messages end with the co-author line the harness provides.
+- Commit messages end with the co-author line the harness provides. Commits use the GitHub no-reply
+  email (set in this repo's git config) — never a personal address.

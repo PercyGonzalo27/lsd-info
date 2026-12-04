@@ -173,25 +173,16 @@ The RSVP form POSTs `name`, `title`, `date` to the Apps Script in `SITE.formUrl`
 (Timestamp, Session, Date, Name). `title`/`date` are those of the session the band is set to (the
 featured one unless a pop-up switched it).
 
-Apps Script (Extensions → Apps Script in the "LSD Attendance" sheet, deployed as a web app, access: Anyone):
+The script's source is kept in **`tools/apps-script/Code.gs`** (it runs in Google, not from GitHub).
+To update it: open the sheet → Extensions → Apps Script → replace the code with that file →
+Deploy → Manage deployments → ✏ → Version: *New version* → Deploy (the `/exec` URL stays the same).
 
-```js
-function doPost(e) {
-  try {
-    var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
-    var data = e.parameter;
-    sheet.appendRow([new Date(), data.title || "", data.date || "", data.name || ""]);
-    if (sheet.getLastRow() === 2) {
-      sheet.getRange("A1:D1").setValues([["Timestamp","Session","Date","Name"]]);
-      sheet.getRange("A1:D1").setFontWeight("bold");
-    }
-  } catch(err) { Logger.log(err); }
-  return ContentService.createTextOutput("ok");
-}
-function doGet(e) { return ContentService.createTextOutput("LSD attendance endpoint is running."); }
-```
+It stores everything as plain text (no formula injection), caps lengths, ignores a hidden bot-trap
+field, only accepts titles that exist in the live `config.js`, records each name once per session,
+and accepts at most 60 sign-ups per hour.
 
-The URL is public by design (it only appends rows). Never submit the real form while testing.
+The URL is public by design (it can only append rows, never read the sheet). Keep the sheet's sharing
+"Restricted". Never submit the real form while testing.
 
 ---
 

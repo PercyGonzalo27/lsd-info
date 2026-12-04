@@ -348,6 +348,7 @@ safe("rsvp", () => {
       body.append("name",  name);
       body.append("title", s.title);
       body.append("date",  fmtDate(s.startDate) + " " + fmtTime(s.startDate));
+      const trap = $("website"); if (trap && trap.value) body.append("website", trap.value);   // bots only
       fetch(SITE.formUrl, { method: "POST", mode: "no-cors", body: body }).catch(() => {});
     }
     if (status) status.textContent = "Thanks, " + name + ". You're on the list.";

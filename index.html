@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=7">
+<link rel="stylesheet" href="styles.css?v=8">
 </head>
 <body>
 
@@ -271,6 +271,8 @@
       <form id="rsvpForm" autocomplete="off">
         <label class="sr-only" for="nameInput">Your name</label>
         <input id="nameInput" type="text" placeholder="Your name" maxlength="80" required inputmode="text" autocomplete="name">
+        <!-- Trap for bots: hidden from people and screen readers; the sign-up script ignores entries that fill it -->
+        <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
         <button type="submit" class="btn btn-dark">Confirm</button>
       </form>
       <p id="rsvpStatus" role="status" style="margin-top:12px;min-height:1.4rem;font-size:14px;font-weight:600;color:var(--bg)"></p>
@@ -407,8 +409,8 @@
 </div>
 
 <!-- config.js = what you edit each week.  app.js = page logic (do not edit). Order matters. -->
-<script src="config.js?v=7"></script>
-<script src="app.js?v=7"></script>
-<script src="backdrop.js?v=7"></script>
+<script src="config.js?v=8"></script>
+<script src="app.js?v=8"></script>
+<script src="backdrop.js?v=8"></script>
 </body>
 </html>
