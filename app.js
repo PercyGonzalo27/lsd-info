@@ -195,7 +195,7 @@ function calUrl(s) {
   return "https://calendar.google.com/calendar/render?action=TEMPLATE" +
     "&text=" + encodeURIComponent(SITE.series + ": " + s.title) +
     "&dates=" + gcalStamp(s.startDate) + "/" + gcalStamp(end) +
-    "&details=" + encodeURIComponent(summaryOf(s) + "\n\nLeading: " + s.speaker.name + "\nIkeuchi Lab · English · Bring your lunch.") +
+    "&details=" + encodeURIComponent(summaryOf(s) + "\n\nPresenter: " + s.speaker.name) +
     "&location=" + encodeURIComponent(s.location);
 }
 function statusBadge(s) {

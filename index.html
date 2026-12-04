@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=6">
+<link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body>
 
@@ -274,9 +274,10 @@
         <button type="submit" class="btn btn-dark">Confirm</button>
       </form>
       <p id="rsvpStatus" role="status" style="margin-top:12px;min-height:1.4rem;font-size:14px;font-weight:600;color:var(--bg)"></p>
-      <div id="calAfter" style="display:none;margin-top:10px">
-        <a id="calBtn2" target="_blank" rel="noopener" class="btn btn-ghost" style="border-color:rgba(11,15,25,.3);color:var(--bg);font-size:13px;padding:11px 16px;width:100%">
-          <svg class="ico ico-sm"><use href="#i-calendar"/></svg>Add it to my calendar
+      <!-- Drops down after "Confirm": same Google Calendar link as the other calendar buttons -->
+      <div id="calAfter" class="cal-drop" style="display:none;margin-top:10px">
+        <a id="calBtn2" target="_blank" rel="noopener" class="btn btn-dark" style="font-size:14px;width:100%">
+          <svg class="ico ico-sm" aria-hidden="true"><use href="#i-calendar"/></svg>Click here to add to Google Calendar
         </a>
       </div>
     </div>
@@ -373,7 +374,7 @@
 <footer class="section section--surface" style="padding-top:24px;padding-bottom:max(24px,var(--sab))">
   <div class="footer-inner">
     <div>
-      <strong style="font-size:14px">Ikeuchi Lab · LSD</strong>
+      <a href="https://www.bmce.iis.u-tokyo.ac.jp/" target="_blank" rel="noopener" class="footer-lab"><strong style="font-size:14px">Ikeuchi Lab · LSD</strong></a>
       <span style="color:var(--muted);font-size:13px;display:block;margin-top:2px">IIS, University of Tokyo</span>
     </div>
     <div style="display:flex;gap:16px;flex-wrap:wrap">
@@ -406,8 +407,8 @@
 </div>
 
 <!-- config.js = what you edit each week.  app.js = page logic (do not edit). Order matters. -->
-<script src="config.js?v=6"></script>
-<script src="app.js?v=6"></script>
-<script src="backdrop.js?v=6"></script>
+<script src="config.js?v=7"></script>
+<script src="app.js?v=7"></script>
+<script src="backdrop.js?v=7"></script>
 </body>
 </html>

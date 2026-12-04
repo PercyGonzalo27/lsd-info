@@ -310,6 +310,10 @@ footer.section{background:rgba(var(--bg-rgb),.5)}
 .footer-inner{display:flex;flex-direction:column;gap:12px}
 .footer-inner a{color:var(--muted);font-size:13px;text-decoration:none;min-height:44px;display:inline-flex;align-items:center;gap:6px}
 .footer-inner a:active{color:var(--text)}
+.footer-inner a.footer-lab{color:var(--text);min-height:0}   /* lab name → lab homepage */
+/* "Click here to add to Google Calendar" drops down under the RSVP form after Confirm */
+.cal-drop{animation:caldrop .45s cubic-bezier(.2,.8,.2,1) both;transform-origin:top}
+@keyframes caldrop{from{opacity:0;transform:translateY(-10px) scaleY(.85)}to{opacity:1;transform:none}}
 
 /* ── Modal ─────────────────────────────────────────────── */
 .modal-backdrop{position:fixed;inset:0;z-index:100;display:none;align-items:flex-end;justify-content:center;
@@ -441,4 +445,5 @@ html.js [data-stagger].is-in>*{opacity:1;transform:none}
   html.js [data-reveal],html.js [data-stagger]>*,.draw-rule{opacity:1!important;transform:none!important;transition:none!important}
   html.js [data-fan]:not(.is-in) .stack-card{opacity:1!important}
   .stack-card,.arch-card,.btn,.tab-btn,.photo-wrap img.photo{transition:none!important}
+  .cal-drop{animation:none!important}
 }
